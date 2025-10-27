@@ -1,0 +1,143 @@
+{% extends "layout.html" %}
+
+{% block title %} UrbanFix - Login {% endblock %}
+
+{% block content %}
+
+<main class="login-page">
+    <section class="auth-form">
+        <h2>Login</h2>
+        <form method="post">
+            <!-- Toggle Switch -->
+            <label class="switch">
+                <input type="checkbox" id="login-toggle" onchange="updatePlaceholder()">
+                <span class="slider"></span>
+                <span id="toggle-label">Login with Phone</span>
+            </label>
+
+            <!-- Input Field -->
+            <label for="user-type" class="label-user">User</label>
+            <select id="user-type" name="user" class="select-user" onchange="updatePlaceholder()">
+                <option value="citizen">Citizen</option>
+                <option value="employee">Employee</option>
+                <option value="admin">Admin</option>
+            </select>
+            
+            <!-- Employee-only fields -->
+            <div id="employee-fields" style="display: none; margin-top: 10px;">
+            
+                <label for="mnc-name">MNC Name</label>
+                <select id="mnc-name" name="mnc-name">
+                    <!-- Add your MNC options here -->
+                    <option value="None">Select MNC</option>
+                    <option value="Admin">Admin</option>
+                    {% for i in mnc %}
+                        <option value="{{ i }}">{{i}}</option>
+                    {% endfor %}
+                </select>
+                <span></span>
+                <label for="department">Department</label>
+                <select id="department" name="department">
+                    <!-- Add your Department options here -->
+                    <option value="None">Select Department</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Department of Solid Waste Management">Department of Solid Waste Management</option>
+                    <option value="Public Works Department (PWD)">Public Works Department (PWD)</option>
+                    <option value="Drainage or Sewerage Department">Drainage or Sewerage Department</option>
+                    <option value="Electrical Department">Electrical Department</option>
+                    <option value="Drainage Department">Drainage Department</option>
+                    <option value="Water Supply Department">Water Supply Department</option>
+                </select>
+            </div>
+
+
+            <input type="text" id="login-input" name="login-input" placeholder="Enter phone number" required style="margin-top: 10px;">
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+            
+            <button type="submit">Login</button>
+        </form>
+        <br>
+        
+        <p id="signup-link">Don't have account? <a href="{{ url_for('sign_up') }}">Sign Up</a></p>
+    </section>
+</main>
+
+<style>
+/* Simple toggle switch style */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.switch input { 
+  display: none; 
+}
+
+.slider {
+  width: 50px;
+  height: 24px;
+  background-color: #ccc;
+  border-radius: 24px;
+  position: relative;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 2px;
+  bottom: 2px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+input:checked + .slider::before {
+  transform: translateX(26px);
+}
+
+input:checked + .slider {
+  background-color: #007bff;
+}
+</style>
+
+<script>
+function updatePlaceholder() {
+    const toggle = document.getElementById('login-toggle');
+    const input = document.getElementById('login-input');
+    const label = document.getElementById('toggle-label');
+    const user = document.getElementById('user-type');
+    const signup = document.getElementById('signup-link');
+    const employeeFields = document.getElementById('employee-fields');
+
+    if (user.value === 'employee' || user.value === 'admin') {
+        toggle.checked = true;
+        signup.style.display = 'none';
+        employeeFields.style.display = 'block';
+    } else {
+        signup.style.display = 'block';
+        employeeFields.style.display = 'none';
+    }
+
+    if(toggle.checked) {
+        input.placeholder = "Enter email";
+        input.type = "email";
+        label.textContent = "Login with Email";
+    } else {
+        input.placeholder = "Enter phone number";
+        input.type = "text";
+        label.textContent = "Login with Phone";
+    }
+}
+</script>
+
+
+
+{% endblock %}

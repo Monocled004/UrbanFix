@@ -1,0 +1,288 @@
+{% extends "layout.html" %}
+
+
+
+{% block title %} UrbanFix - Complaints {% endblock %}
+
+{% block content %}
+
+<main>
+    <div class="complaints-header">
+        <div style="flex: 1;"></div>
+
+        <h2>All Complaints</h2>
+
+        <div class="sort-dropdown">
+            <form action="{{ url_for('complaints') }}" method="get">
+                <select id="sortOptions" name="sort_by" onchange="this.form.submit()">
+                    <option value="">Sort by:</option>
+                    <option value="latest" {{ 'selected' if sort_by == 'latest' else '' }}>Date (New to Old)</option>
+                    <option value="oldest" {{ 'selected' if sort_by == 'oldest' else '' }}>Date (Old to New)</option>
+                    <option value="resolved" {{ 'selected' if sort_by == 'resolved' else '' }}>Resolved First</option>
+                    <option value="unresolved" {{ 'selected' if sort_by == 'unresolved' else '' }}>Unresolved First</option>
+                    <option value="location-near" {{ 'selected' if sort_by == 'location-near' else '' }}>Location (Near First)</option>
+                    <option value="location-far" {{ 'selected' if sort_by == 'location-far' else '' }}>Location (Farthest First)</option>
+                    <option value="alpha-z" {{ 'selected' if sort_by == 'alpha-z' else '' }}>Alphabetically (A-Z)</option>
+                    <option value="alpha-a" {{ 'selected' if sort_by == 'alpha-a' else '' }}>Alphabetically (Z-A)</option>
+                </select>
+            </form>
+        </div>
+    </div>
+    <br>
+    {% if not session.logged_in %}
+        <div class="alert alert-teal">
+            <h3>You need to log in to vote!</h3>
+            <p>Please <a href="/login" class="login-link">log in</a> or <a href="/signup" class="login-link">sign up</a> to participate.</p>
+        </div>
+    {% endif %}
+    {% if session.role == 'employee' or session.role == 'admin' %}
+        <div class="alert alert-teal-info">
+            <h3>Employees/Admin cannot vote on complaints!</h3>
+            <p>Contact your supervisor for further assistance.</p>
+        </div>
+    {% endif %}
+
+
+    <section class="complaints">
+        {% if total_complaints %}
+            {% for i in total_complaints %}
+                {% if not i.resolved %}
+                    {% if not i.is_old %}
+                        <div class="complaint-card pending">
+                            <div class="card-header">
+                                <h3>⚠️ Pending Complaint</h3>
+                                <span class="complaint-id">ID: #{{ i.complaint_id }}</span>
+                                <button class="img-btn-problem" 
+                                        data-img="{{ url_for('static', filename='/images/' ~ i.complaint_id) ~ '.jpg' }}" 
+                                        onclick="openImage(this.dataset.img)">
+                                    📷 Problem
+                                </button>
+
+                            </div>
+
+                            <div class="card-body">
+                                <p><strong>Votes Received:</strong> {{ i.votes }}</p>
+                                <p><strong>Filed By:</strong> {{ i.user_id }}</p>
+                                <p><strong>Filed Date:</strong> {{ i.date }}</p>
+                                <p><strong>Category:</strong> {{ i.category }}</p>
+                                <p><strong>Description:</strong> {{ i.description }}</p>
+                                <p><strong>Assigned MNC:</strong> {{ i.nearby_mnc }}</p>
+                                <p><strong>Department:</strong> {{ i.department }}</p>
+                            </div>
+                            {% if session.logged_in and session.role == 'citizen' %}
+                                {% if not i.resolved %}
+                                    <form method="post" id="upvote-form" action="{{ url_for('complaints', item_id=i.complaint_id) }}">
+                                        <button type="button" class="upvote-btn" id="upvote-btn-{{ i.complaint_id }}" {% if has_upvoted[i.complaint_id]|default(false) %}disabled{% endif %}>Upvote +</button>
+                                        <div id="confirm-section" style="display: none;">
+                                            Are you sure? <button type="submit" class="upvote-btn" name="sure" style="background-color: blue;">Yes</button>
+                                        </div>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+
+                    <!-- this is to be handled yet -->
+                    {% else %}
+                        <div class="complaint-card urgent">
+                            <div class="card-header">
+                                <h3>🚨 Urgent Complaint</h3>
+                                <span class="complaint-id">ID: {{i.complaint_id}}</span>
+                                <button class="img-btn-problem" 
+                                    data-img="{{ url_for('static', filename='/images/' ~ i.complaint_id ~ '.jpg') }}" 
+                                    onclick="openImage(this.dataset.img)">
+                                    📷 Problem
+                                </button>
+
+                            </div>
+
+                            <div class="card-body">
+                                <p><strong>Votes Received:</strong> {{ i.votes }}</p>
+                                <p><strong>Filed By:</strong> {{ i.user_id }}</p>
+                                <p><strong>Filed Date:</strong> {{ i.date }}</p>
+                                <p><strong>Category:</strong> {{ i.category }}</p>
+                                <p><strong>Description:</strong> {{ i.description }}</p>
+                                <p><strong>Assigned MNC:</strong> {{ i.nearby_mnc }}</p>
+                                <p><strong>Department:</strong> {{ i.department }}</p>
+                            </div>
+                            {% if session.logged_in and session.role == 'citizen' %}
+                                {% if not i.resolved %}
+                                    <form method="post" id="upvote-form" action="{{ url_for('complaints', item_id=i.complaint_id) }}">
+                                        <button type="button" class="upvote-btn" id="upvote-btn-{{ i.complaint_id }}" {% if has_upvoted[i.complaint_id]|default(false) %}disabled{% endif %}>Upvote +</button>
+                                        <div id="confirm-section" style="display: none;">
+                                            Are you sure? <button type="submit" class="upvote-btn" name="sure" style="background-color: blue;">Yes</button>
+                                        </div>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+
+                        </div>
+                    {% endif %}
+
+                {% else %}
+
+
+                    <div class="complaint-card resolved">
+                        <div class="card-header">
+                            <h3>✅ Resolved Complaint</h3>
+                            <span class="complaint-id">ID: #{{ i.complaint_id }}</span>
+                            <button class="img-btn-problem" 
+                                    data-img="{{ url_for('static', filename='/images/' ~ i.complaint_id ~ '.jpg') }}" 
+                                    onclick="openImage(this.dataset.img)">
+                                📷 Problem
+                            </button>
+
+                            <!-- TO be adjusted yet -->
+                            <!-- Resolved image -->
+                            <button class="img-btn-solved" 
+                                    data-img="{{ url_for('static', filename='/resolved/' ~ i.complaint_id ~ '.jpg') }}" 
+                                    onclick="openImage(this.dataset.img)">
+                                ✅ After
+                            </button>
+                        </div>
+                        
+                        <!-- later have to add the amount of time taken to resolve it -->
+
+                        <div class="card-body">
+                            <p><strong>Votes Received:</strong>{{ i.votes }}</p>
+                            <p><strong>Filed By:</strong> {{ i.user_id }}</p>
+                            <p><strong>Filed Date:</strong> {{ i.date }}</p>
+                            <p><strong>Category:</strong> {{ i.category }}</p>
+                            <p><strong>Description:</strong> {{ i.description }}</p>
+                            <p><strong>Assigned MNC:</strong> {{ i.nearby_mnc }}</p>
+                            <p><strong>Department:</strong> {{ i.department }}</p>
+                        </div>
+                            <!-- Placeholder for image if uploaded -->
+                            <!-- <img src="{{ i.image_url }}" alt="Complaint Image" *ngIf="i.image_url"> -->
+                    </div>
+                {% endif %}
+
+            {% endfor %}
+
+
+        {% else %}
+            <h1>What a great government. No current complaints.</h1>
+        {% endif %}
+    </section>
+
+    <div id="imageModal" class="modal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImg">
+    </div>
+
+
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.upvote-btn[id^="upvote-btn-"]').forEach(function(upvoteBtn) {
+            const form = upvoteBtn.closest('form');
+            const confirmSection = form.querySelector('#confirm-section');
+            const yesBtn = form.querySelector('button[name="sure"]');
+
+            upvoteBtn.addEventListener('click', function() {
+                if (!upvoteBtn.disabled) {
+                    confirmSection.style.display = 'inline';
+                }
+            });
+
+            yesBtn.addEventListener('click', function(event) {
+                event.preventDefault(); // Prevent default form submission
+                upvoteBtn.disabled = true;
+                upvoteBtn.style.backgroundColor = '#ccc';
+                confirmSection.style.display = 'none';
+                form.submit(); // Now submit the form programmatically
+            });
+
+            document.addEventListener('click', function(event) {
+                if (!form.contains(event.target)) {
+                    confirmSection.style.display = 'none';
+                }
+            });
+
+            form.addEventListener('click', function(event) {
+                event.stopPropagation();
+            });
+        });
+    });
+    function openImage(src) {
+        const modal = document.getElementById("imageModal");
+        const modalImg = document.getElementById("modalImg");
+        modal.style.display = "block";
+        modalImg.src = src;
+    }
+
+    function closeModal() {
+        document.getElementById("imageModal").style.display = "none";
+    }
+
+</script>
+
+    <style>
+        .upvote-btn {
+            padding: 8px 16px;
+            margin: 5px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        .upvote-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        #confirm-section {
+            display: inline-block;
+            margin-left: 10px;
+        }
+        .complaints-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #2c3e50; /* Dark navy to match your header */
+            padding: 14px 24px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+
+        .complaints-header h2 {
+            margin: 0;
+            text-align: center;
+            flex: 1;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .sort-dropdown {
+            flex: 1;
+            text-align: right;
+        }
+
+        .sort-dropdown select {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 2px solid #354758; /* lighter border */
+            font-size: 14px;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            cursor: pointer;
+            background-color: #2c3e50; /* matches dark theme */
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .sort-dropdown select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 6px rgba(37, 99, 235, 0.5);
+        }
+
+
+    </style>
+</main>
+
+{% endblock %}

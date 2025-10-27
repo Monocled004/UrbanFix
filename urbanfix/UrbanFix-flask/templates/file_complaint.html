@@ -1,0 +1,103 @@
+{% extends "layout.html" %}
+
+{% block title %} UrbanFix - File Complaint {% endblock %}
+
+{% block content %}
+<main>
+    <section class="file-complaint">
+        <h2>File a New Complaint</h2>
+        <form id="complaint-form" action="{{ url_for('file_complaint') }}" method="POST" enctype="multipart/form-data">
+            <label for="image">Upload Image</label>
+            <input type="file" id="image" name="image" accept="image/*">
+                
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="7" maxlength="600" placeholder="Enter the description (max 600 characters)"></textarea>
+                
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">---- Select Category ----</option>
+                <option value="garbage">Garbage</option>
+                <option value="manholes">Open/Damaged Manholes</option>
+                <option value="potholes">Potholes</option>
+                <option value="wires">Exposed Wires</option>
+                <option value="streetlight">Damaged Streetlight</option>
+                <option value="sewage">Sewage Issue</option>
+            </select>
+                
+            <label for="location">Location (Auto-fetched)</label>
+            <input type="text" id="address" name="address">
+            <input type="hidden" id="location" name="location">
+                
+            <label for="datetime">Date</label>
+            <input type="date" id="datetime" name="datetime" readonly value="{{cur_date}}">
+            <label>
+                <input type="checkbox" id="anonymous" name="anonymous" checked> File as Anonymous
+            </label>
+                
+            <button type="button" onclick="showPreview()">Preview Complaint</button>
+
+            <div id="preview" style="display: none;">
+                <h3>Complaint Preview</h3>
+                <p id="preview-details"></p>
+                <button type="submit" name="action" value="save">✅ Confirm & File Complaint</button>
+                <button type="button" class="cancel-btn" onclick="cancelPreview()">❌ Cancel</button>
+            </div>
+
+        </form>
+        
+    </section>
+
+    <script>
+        function cancelPreview() {
+            document.getElementById('preview').style.display = 'none';
+            document.getElementById('complaint-form').reset(); // Optional: Reset form fields
+        }
+
+        function showPreview() {
+            const image = document.getElementById('image').files[0] ? document.getElementById('image').files[0].name : 'No image uploaded';
+            const description = document.getElementById('description').value;
+            const category = document.getElementById('category').value;
+            const location = document.getElementById('address').value;
+            const datetime = document.getElementById('datetime').value;
+            const anonymous = document.getElementById('anonymous').checked ? 'Yes' : 'No';
+
+            const previewDetails = `
+                <strong>Image:</strong> ${image}<br>
+                <strong>Description:</strong> ${description}<br>
+                <strong>Category:</strong> ${category}<br>
+                <strong>Location:</strong> ${location}<br>
+                <strong>Date:</strong> ${datetime}<br>
+                <strong>Anonymous:</strong> ${anonymous}
+            `;
+            document.getElementById('preview-details').innerHTML = previewDetails;
+            document.getElementById('preview').style.display = 'block';
+        }
+
+        window.onload = function () {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(async function (position) {
+                    let lat = position.coords.latitude;
+                    let lon = position.coords.longitude;
+
+                    // Fill hidden field with lat/lon
+                    document.getElementById("location").value = lat + "," + lon;
+
+                    try {
+                        // Reverse geocoding (OpenStreetMap free API)
+                        let response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                        let data = await response.json();
+                        document.getElementById("address").value = data.display_name || "Unknown location";
+                    } catch (err) {
+                        document.getElementById("address").value = "Error fetching address";
+                    }
+                }, function (error) {
+                    document.getElementById("address").value = "Permission denied";
+                });
+            } else {
+                document.getElementById("address").value = "Not supported";
+            }
+        }
+    </script>
+</main>
+
+{% endblock %}
