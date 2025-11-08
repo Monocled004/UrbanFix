@@ -1,0 +1,190 @@
+{% extends "layout.html" %}
+
+{% block title %} UrbanFix - Home {% endblock %}
+
+{% block content %}
+<main class="home-layout">
+    <!-- ================= LEFT COLUMN ================= -->
+    <section class="left-column">
+        <section class="home-related">
+            {% if session.role == 'citizen' or session.role == 'employee' or session.role == 'admin' %}
+                <h1>Welcome to UrbanFix!</h1>
+                <h2>Your one-stop solution for reporting and managing civic issues.</h2>
+
+                <!-- Summary Cards -->
+                <section class="summary-cards">
+                    <div class="card">
+                        <h3>Total Complaints</h3>
+                        <p>{{ total_count }}</p>
+                    </div>
+                    <div class="card">
+                        <h3>Resolved Complaints</h3>
+                        <p>{{ resolved_count }}</p>
+                    </div>
+                    <div class="card">
+                        <h3>Pending Complaints</h3>
+                        <p>{{ total_count - resolved_count }}</p>
+                    </div>
+                </section>
+
+                <section class="summary-cards">
+                    <div class="card">
+                        <h3>Total Votes</h3>
+                        <p>{{ total_votes }}</p>
+                    </div>
+                    <div class="card">
+                        <h3>Highest Voted Complaint</h3>
+                        <p>#{{ highest_voted_complaint }}</p>
+                    </div>
+                </section>
+            {% endif %}
+        </section>
+
+        <!-- Emergency Services -->
+        <section class="quick-call">
+            <h2>Emergency Services</h2>
+            <div class="call-buttons">
+                <button>Hospital</button>
+                <button>Police</button>
+                <button>Fire Department</button>
+            </div>
+        </section>
+    </section>
+
+    <!-- ================= RIGHT COLUMN ================= -->
+    <section class="right-column">
+        <section class="departments">
+            <h2>Available Departments</h2>
+            <div class="department-list">
+                <div class="department-card">Department of Solid Waste Management</div>
+                <div class="department-card">Public Works Department (PWD)</div>
+                <div class="department-card">Drainage or Sewerage Department</div>
+                <div class="department-card">Electrical Department</div>
+                <div class="department-card">Drainage Department</div>
+                <div class="department-card">Water Supply Department</div>
+            </div>
+        </section>
+    </section>
+</main>
+
+<form id="complaintsForm">
+    <!-- Year Dropdown -->
+    <label for="year">Year:</label>
+    <select id="year" name="year">
+        <!-- Dynamically filled by JS -->
+    </select>
+    <!-- Month Dropdown -->
+    <label for="month">Month:</label>
+    <select id="month" name="month">
+        <option value="">--Select Month--</option>
+        <option value="1">January</option>
+        <option value="2">February</option>
+        <option value="3">March</option>
+        <option value="4">April</option>
+        <option value="5">May</option>
+        <option value="6">June</option>
+        <option value="7">July</option>
+        <option value="8">August</option>
+        <option value="9">September</option>
+        <option value="10">October</option>
+        <option value="11">November</option>
+        <option value="12">December</option>
+    </select>
+</form>
+
+<main class="home-layout">
+    <section class="left-column">
+        <div class="chart-container" style="width: 80%; margin: auto;">
+            <canvas id="complaintsChart"></canvas>
+        </div>
+    </section>
+    <section class="right-column">
+        <section class="mnc">
+            <h2>Available Municipal Corporations</h2>
+            <div class="mnc-list">
+                {% if all_mncs %}
+                    {% for i in all_mncs %}
+                        <div class="mnc-card">
+                            <strong>{{ i[0] }}</strong>
+                            <div class="mnc-contact">📞 +91-{{ i[1] }}</div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="mnc-card">
+                        <strong>No Municipal Corporations available.</strong>
+                        <div class="mnc-contact">📞 N/A</div>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </section>
+
+</main>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    fetch("/api/complaints-data")
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('complaintsChart').getContext('2d');
+            complaintsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Complaints Count',
+                        data: data.values,
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        borderWidth: 2,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'top' },
+                        title: { display: true, text: 'Complaints Count' }
+                    }
+                }
+            });
+        });
+
+    const yearSelect = document.getElementById("year");
+    const monthSelect = document.getElementById("month");
+    const currentYear = new Date().getFullYear();
+
+    let defaultOpt = document.createElement("option");
+    defaultOpt.value = "";
+    defaultOpt.textContent = "----- Select Year -----";
+    yearSelect.appendChild(defaultOpt);
+
+    for (let y = 2021; y <= currentYear; y++) {
+        let opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        yearSelect.appendChild(opt);
+    }
+
+    // Listen for changes on year and month dropdowns
+    function updateChart() {
+        const year = yearSelect.value || "";
+        const month = monthSelect.value || "";
+        fetch(`/api/complaints-data?year=${year}&month=${month}`)
+            .then(response => response.json())
+            .then(data => {
+                if (complaintsChart) {
+                    complaintsChart.data.labels = data.labels;
+                    complaintsChart.data.datasets[0].data = data.values;
+                    complaintsChart.update();
+                }
+            });
+    }
+
+    yearSelect.addEventListener("change", updateChart);
+    monthSelect.addEventListener("change", updateChart);
+});
+</script>
+
+{% endblock %}

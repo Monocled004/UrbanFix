@@ -1,0 +1,4 @@
+/flask_session_files/*
+.env
+database/mariadb/*
+database/mongodb/*

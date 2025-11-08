@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="../static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <header>
+      <div class="logo-name">
+          <span class="logo">
+            <img src="{{ url_for('static', filename='logos/logo.png') }}" alt="UrbanFix Logo" style="height: 36px; vertical-align: middle; border-radius: 8px;">
+          </span>
+          <span class="urbanfix-title">UrbanFix</span>
+      </div>
+      <div class="header-actions">
+          {% if not session.logged_in %}
+              <a href="{{ url_for('login') }}" class="header-btn">Login</a>
+              <a href="{{ url_for('sign_up') }}" class="header-btn">Sign Up</a>
+          {% else %}
+              <a href="{{ url_for('log_out') }}" class="header-btn">Log Out</a>
+              <a href="{{ url_for('profile', username=session.user) }}" class="profile-btn" title="Profile">👤</a>
+          {% endif %}
+      </div>
+  </header>
+
+  <button class="hamburger" id="hamburger">&#9776;</button>
+
+  <aside class="sidebar hidden">
+    <nav>
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('complaints') }}">Complaints</a>
+        <a href="{{ url_for('map_view') }}">Map View</a>
+        <a href="{{ url_for('about') }}">About</a>
+    </nav>
+    <!-- Back button inside sidebar -->
+    <button class="close-sidebar" id="closeSidebar">← Close</button>
+  </aside>
+
+  <div class="main-content">
+      {% block content %} {% endblock %}
+  </div>
+
+  {% if not hide_file_button %}
+    {% if session.logged_in %}
+      {% if session.role == 'citizen' %}
+      <a href="{{ url_for('file_complaint') }}"><button class="floating-btn">File Complaint</button></a>
+      {% endif %}
+    {% else %}
+      <a href="{{ url_for('login') }}"><button class="floating-btn">File Complaint</button></a>
+    {% endif %}
+  {% endif %}
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-left">
+        <h4>UrbanFix</h4>
+        <p>Social Issue Handling: We are committed to addressing community concerns.</p>
+        <p>Contact: +91-800-555-1234</p>
+      </div>
+      <div class="footer-right">
+        <p>Reach out to us anytime</p>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="copyright">
+      © 2025 UrbanFix. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- JavaScript for sidebar toggle -->
+  <script>
+    const hamburger = document.getElementById("hamburger");
+    const sidebar = document.querySelector(".sidebar");
+    const closeBtn = document.getElementById("closeSidebar");
+
+    hamburger.addEventListener("click", () => {
+        sidebar.classList.add("show");
+        hamburger.style.display = "none"; // hide hamburger
+    });
+
+    closeBtn.addEventListener("click", () => {
+        sidebar.classList.remove("show");
+        hamburger.style.display = "block"; // show hamburger again
+    });
+
+    
+    hamburger.addEventListener("click", () => {
+        sidebar.classList.add("show");
+        hamburger.style.display = "none";
+        document.body.classList.add("sidebar-open"); // add this
+    });
+
+    closeBtn.addEventListener("click", () => {
+        sidebar.classList.remove("show");
+        hamburger.style.display = "block";
+        document.body.classList.remove("sidebar-open"); // remove this
+    });
+
+    const floatingBtn = document.querySelector(".floating-btn");
+    const footer = document.querySelector("footer");
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                floatingBtn.classList.add("over-footer");
+            } else {
+                floatingBtn.classList.remove("over-footer");
+            }
+        });
+    }, { threshold: 0.1 });
+
+    observer.observe(footer);
+
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  
+</body>
+</html>
+
+<!--   
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flashes">
+        {% for category, message in messages %}
+          <li class="{{ category }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %} -->

@@ -1,0 +1,7 @@
+# Ignore node_modules, venvs, etc.
+node_modules
+__pycache__
+*.log
+.git
+.gitignore
+.env

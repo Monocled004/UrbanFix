@@ -1,0 +1,4 @@
+CREATE DATABASE IF NOT EXISTS urbanfix;
+CREATE USER 'urbanfix'@'%' IDENTIFIED BY 'urbanfix';
+GRANT ALL PRIVILEGES ON appdb.* TO 'urbanfix'@'%';
+FLUSH PRIVILEGES;
