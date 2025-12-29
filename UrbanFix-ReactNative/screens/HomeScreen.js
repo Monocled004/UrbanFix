@@ -12,9 +12,7 @@ import {
   Alert,
 } from 'react-native';
 import { catppuccin } from "../components/Theme";
-//import { useTheme } from '../components/ThemeContext';
-import BlendedColors, { addAlphaToHex } from '../components/BlendedColors';
-import { LinearGradient } from 'expo-linear-gradient';
+import { BASE_URL } from '../contexts/URL';
 
 // placeholder until data loads
 const DEFAULT_CARDS = [
@@ -67,7 +65,7 @@ export default function HomeScreen() {
   const [topComplaint, setTopComplaint] = useState(null);
 
   useEffect(() => {
-    const base = 'http://192.168.101.6:5000';
+    const base = BASE_URL;
     const statsUrl = `${base}/api/stats`;
     const topUrl = `${base}/api/top_complaint`;
 

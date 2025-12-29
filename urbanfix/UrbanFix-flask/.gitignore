@@ -1,7 +1,0 @@
-﻿datasets/
-_py_cache/*
-*.pyc
-model/_py_cache/*
-database/_py_cache/*
-static/images/*
-static/resolved/*

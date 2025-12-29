@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { catppuccin } from '../components/Theme';
 import { useAuth } from '../contexts/AuthContext';
+import { BASE_URL } from '../contexts/URL';
 import AuthScreen from './AuthScreen';
 
 const SAMPLE = [
@@ -38,7 +39,7 @@ export default function ComplaintsScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    const base = 'http://192.168.101.6:5000';
+    const base = BASE_URL;
     const url = `${base}/api/complaints`;
 
     const load = async () => {
@@ -116,14 +117,14 @@ export default function ComplaintsScreen() {
     if (val.startsWith('http') || val.startsWith('data:')) return val;
     
     // If it's a relative path starting with /, add the base URL
-    if (val.startsWith('/')) return `http://192.168.101.6:5000${val}`;
+    if (val.startsWith('/')) return `${BASE_URL}${val}`;
     
     // Otherwise assume it's in the static/images folder
-    return `http://192.168.101.6:5000/static/images/${val}`;
+    return `${BASE_URL}/static/images/${val}`;
   };
 
   const handleUpvote = async (complaintId, index) => {
-    const base = 'http://192.168.101.6:5000';
+    const base = BASE_URL;
     const url = `${base}/api/complaint/${complaintId}/upvote`;
     try {
       // include credentials in case session cookie exists; if we have local user send identifier in body

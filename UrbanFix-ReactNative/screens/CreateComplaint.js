@@ -17,6 +17,7 @@ import * as Location from 'expo-location';
 import RNPickerSelect from 'react-native-picker-select';
 import AuthScreen from './AuthScreen';
 import { useAuth } from '../contexts/AuthContext';
+import { BASE_URL } from '../contexts/URL';
 
 export default function CreateComplaint({ user: propUser }) {
 
@@ -138,7 +139,7 @@ export default function CreateComplaint({ user: propUser }) {
     });
 
     try {
-      const res = await fetch('http://192.168.101.6:5000/api/complaints', {
+      const res = await fetch(`${BASE_URL}/api/complaints`, {
         method: 'POST',
         body: formData,
         credentials: 'include',

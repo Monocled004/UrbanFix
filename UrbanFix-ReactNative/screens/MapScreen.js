@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Dimensions, ActivityIndicator, Alert } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
+import { BASE_URL } from '../contexts/URL';
 
 const DEFAULT_CENTER = {
   latitude: 15.235,
@@ -16,12 +17,7 @@ export default function MapScreen() {
 
   useEffect(() => {
     let cancelled = false;
-    const candidates = [
-      'http://192.168.101.6:5000', // your LAN IP (previously used)
-      'http://10.0.2.2:5000', // Android emulator default host mapping
-      'http://10.0.3.2:5000', // Genymotion mapping
-      'http://127.0.0.1:5000', // local loopback (rarely reachable from device)
-    ];
+    const candidates = [ BASE_URL ];
 
     const load = async () => {
       setLoading(true);

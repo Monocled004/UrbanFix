@@ -13,6 +13,7 @@ import {
 import { useColorScheme } from 'react-native';
 import { catppuccin } from '../components/Theme';
 import { useAuth } from '../contexts/AuthContext';
+import { BASE_URL } from '../contexts/URL';
 import RNPickerSelect from 'react-native-picker-select';
 
 // onAuth: function(user) called when login/signup succeeds
@@ -51,7 +52,7 @@ const AuthScreen = ({ onAuth }) => {
     }
 
     // call backend API for login/signup (only implementing login here)
-    const base = 'http://192.168.101.6:5000';
+    const base = BASE_URL;
     const url = `${base}/api/login`;
     const payload = {
       loginInput: form.loginInput,
